@@ -1,7 +1,7 @@
 import { System } from "../calculators/types";
 
 export interface UrlState {
-  tab: "simulador" | "comparativo" | "glossario";
+  tab: "simulador" | "glossario";
   principal: number;
   rate: number;
   term: number;

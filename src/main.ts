@@ -4,14 +4,14 @@ import { calculateSAC } from "./calculators/sac";
 import { calculateSimple } from "./calculators/simples";
 import { calculateSAM } from "./calculators/sam";
 import { renderAllSliders, updateSliderDisplay, clampValue, SLIDER_CONFIGS } from "./ui/sliders";
-import { renderSummary, renderTable } from "./ui/table";
+import { renderSummary, renderTable, setupTableExpand } from "./ui/table";
 import { calculateAll, renderComparison } from "./ui/comparison";
 import { renderGlossary } from "./ui/glossary";
 import { renderExplanation } from "./ui/didactic";
 import { setupDidacticToggles } from "./ui/didactic";
 import { readUrl, writeUrl, getShareUrl, UrlState } from "./utils/url";
 
-type Tab = "simulador" | "comparativo" | "glossario";
+type Tab = "simulador" | "glossario";
 
 const CALCULATORS = {
   price: calculatePrice,
@@ -34,17 +34,17 @@ function getInput(): SimulationInput {
   };
 }
 
-function renderTaxaConversao(): string {
+function renderRateConversion(): string {
   if (state.period === "mensal") {
-    const anual = (Math.pow(1 + state.rate / 100, 12) - 1) * 100;
-    return `<span class="taxa-equiv">= ${anual.toFixed(2)}% ao ano</span>`;
+    const annual = (Math.pow(1 + state.rate / 100, 12) - 1) * 100;
+    return `<span class="taxa-equiv">= ${annual.toFixed(2)}% ao ano</span>`;
   }
-  const mensal = (Math.pow(1 + state.rate / 100, 1 / 12) - 1) * 100;
-  return `<span class="taxa-equiv">= ${mensal.toFixed(2)}% ao mês</span>`;
+  const monthly = (Math.pow(1 + state.rate / 100, 1 / 12) - 1) * 100;
+  return `<span class="taxa-equiv">= ${monthly.toFixed(2)}% ao mês</span>`;
 }
 
-function renderSistemaSelector(): string {
-  const sistemas: { value: System; label: string }[] = [
+function renderSystemSelector(): string {
+  const systems: { value: System; label: string }[] = [
     { value: "price", label: "PRICE" },
     { value: "sac", label: "SAC" },
     { value: "simples", label: "SIMPLES" },
@@ -55,7 +55,7 @@ function renderSistemaSelector(): string {
     <div class="sistema-selector">
       <span class="sistema-label">SISTEMA</span>
       <div class="sistema-buttons">
-        ${sistemas
+        ${systems
           .map(
             (s) =>
               `<button class="sistema-btn ${state.system === s.value ? "active" : ""}" data-sistema="${s.value}">${s.label}</button>`
@@ -66,7 +66,7 @@ function renderSistemaSelector(): string {
   `;
 }
 
-function renderPeriodoToggle(): string {
+function renderPeriodToggle(): string {
   return `
     <div class="periodo-toggle">
       <button class="periodo-btn ${state.period === "mensal" ? "active" : ""}" data-periodo="mensal">AO MÊS</button>
@@ -80,6 +80,7 @@ function renderSimulador(): void {
   const input = getInput();
   const calculate = CALCULATORS[state.system];
   const result = calculate(input);
+  const allResults = calculateAll(input);
 
   content.innerHTML = `
     <section class="inputs-section">
@@ -87,11 +88,11 @@ function renderSimulador(): void {
         ${renderAllSliders()}
       </div>
       <div class="taxa-extras">
-        ${renderPeriodoToggle()}
-        <div class="taxa-conversao" id="taxa-conversao">${renderTaxaConversao()}</div>
+        ${renderPeriodToggle()}
+        <div class="taxa-conversao" id="taxa-conversao">${renderRateConversion()}</div>
         ${renderExplanation("taxa")}
       </div>
-      ${renderSistemaSelector()}
+      ${renderSystemSelector()}
       ${renderExplanation(state.system)}
     </section>
 
@@ -99,6 +100,11 @@ function renderSimulador(): void {
       ${renderSummary(result)}
       ${renderExplanation("amortizacao")}
       ${renderTable(result)}
+    </section>
+
+    <section class="comparativo-section">
+      <h2 class="section-title">COMPARATIVO</h2>
+      ${renderComparison(allResults)}
     </section>
 
     <section class="dicas-section">
@@ -115,31 +121,7 @@ function renderSimulador(): void {
   syncSliders();
   setupEventListeners();
   setupDidacticToggles();
-}
-
-function renderComparativoTab(): void {
-  const content = document.getElementById("tab-content")!;
-  const input = getInput();
-  const results = calculateAll(input);
-
-  content.innerHTML = `
-    <section class="inputs-section">
-      <div class="sliders">
-        ${renderAllSliders()}
-      </div>
-      <div class="taxa-extras">
-        ${renderPeriodoToggle()}
-        <div class="taxa-conversao" id="taxa-conversao">${renderTaxaConversao()}</div>
-      </div>
-    </section>
-
-    <section class="comparativo-section">
-      ${renderComparison(results)}
-    </section>
-  `;
-
-  syncSliders();
-  setupEventListeners();
+  setupTableExpand();
 }
 
 function renderGlossarioTab(): void {
@@ -166,13 +148,13 @@ function syncSliders(): void {
 }
 
 function setupEventListeners(): void {
-  // Sliders
   const sliderMapping: Record<string, keyof Pick<UrlState, "principal" | "rate" | "term">> = {
     valor: "principal",
     taxa: "rate",
     prazo: "term",
   };
 
+  // Sliders
   ["valor", "taxa", "prazo"].forEach((id) => {
     const slider = document.getElementById(id) as HTMLInputElement | null;
     if (!slider) return;
@@ -183,7 +165,7 @@ function setupEventListeners(): void {
 
       if (id === "taxa") {
         const conv = document.getElementById("taxa-conversao");
-        if (conv) conv.innerHTML = renderTaxaConversao();
+        if (conv) conv.innerHTML = renderRateConversion();
       }
 
       recalculate();
@@ -208,7 +190,7 @@ function setupEventListeners(): void {
 
       if (id === "taxa") {
         const conv = document.getElementById("taxa-conversao");
-        if (conv) conv.innerHTML = renderTaxaConversao();
+        if (conv) conv.innerHTML = renderRateConversion();
       }
 
       recalculate();
@@ -263,27 +245,33 @@ function setupEventListeners(): void {
 }
 
 function recalculate(): void {
-  if (state.tab === "simulador") {
-    const input = getInput();
-    const calculate = CALCULATORS[state.system];
-    const result = calculate(input);
+  if (state.tab !== "simulador") return;
 
-    const resumoEl = document.querySelector(".resumo");
-    if (resumoEl) resumoEl.outerHTML = renderSummary(result);
+  const input = getInput();
+  const calculate = CALCULATORS[state.system];
+  const result = calculate(input);
 
-    const tabelaEl = document.querySelector(".tabela-wrapper");
-    if (tabelaEl) tabelaEl.outerHTML = renderTable(result);
-  } else if (state.tab === "comparativo") {
-    const input = getInput();
-    const results = calculateAll(input);
+  const resumoEl = document.querySelector(".resumo");
+  if (resumoEl) resumoEl.outerHTML = renderSummary(result);
 
-    const compGrid = document.querySelector(".comparativo-section");
-    if (compGrid) compGrid.innerHTML = renderComparison(results);
+  const tabelaEl = document.getElementById("tabela-wrapper");
+  if (tabelaEl) {
+    tabelaEl.outerHTML = renderTable(result);
+    setupTableExpand();
+  }
+
+  const allResults = calculateAll(input);
+  const compSection = document.querySelector(".comparativo-section .comp-grid");
+  const compEcon = document.querySelector(".comparativo-section .comp-economia");
+  if (compSection && compEcon) {
+    const tempDiv = document.createElement("div");
+    tempDiv.innerHTML = renderComparison(allResults);
+    compEcon.outerHTML = tempDiv.querySelector(".comp-economia")?.outerHTML || "";
+    compSection.outerHTML = tempDiv.querySelector(".comp-grid")?.outerHTML || "";
   }
 }
 
 function render(): void {
-  // Update tab buttons
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle(
       "active",
@@ -295,9 +283,6 @@ function render(): void {
     case "simulador":
       renderSimulador();
       break;
-    case "comparativo":
-      renderComparativoTab();
-      break;
     case "glossario":
       renderGlossarioTab();
       break;
@@ -307,12 +292,15 @@ function render(): void {
 function init(): void {
   state = readUrl();
 
-  // Update slider configs with URL state
+  // Migrate old "comparativo" tab to "simulador"
+  if (state.tab as string === "comparativo") {
+    state.tab = "simulador";
+  }
+
   SLIDER_CONFIGS.valor.value = state.principal;
   SLIDER_CONFIGS.taxa.value = state.rate;
   SLIDER_CONFIGS.prazo.value = state.term;
 
-  // Tab navigation
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.tab = (btn as HTMLButtonElement).dataset.tab as Tab;

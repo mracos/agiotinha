@@ -1,6 +1,8 @@
 import { SimulationResult } from "../calculators/types";
 import { formatCurrency } from "../utils/format";
 
+const PREVIEW_ROWS = 5;
+
 export function renderSummary(result: SimulationResult): string {
   return `
     <div class="resumo">
@@ -27,23 +29,37 @@ export function renderSummary(result: SimulationResult): string {
   `;
 }
 
-export function renderTable(result: SimulationResult): string {
-  const rows = result.installments
-    .map(
-      (p) => `
-    <tr>
+function renderRow(p: SimulationResult["installments"][0], hidden: boolean): string {
+  return `
+    <tr${hidden ? ' class="tabela-hidden"' : ""}>
       <td class="cell-num">${p.number}</td>
       <td class="cell-money">${formatCurrency(p.payment)}</td>
       <td class="cell-money">${formatCurrency(p.interest)}</td>
       <td class="cell-money">${formatCurrency(p.amortization)}</td>
       <td class="cell-money">${formatCurrency(p.remainingBalance)}</td>
     </tr>
-  `
-    )
+  `;
+}
+
+export function renderTable(result: SimulationResult): string {
+  const total = result.installments.length;
+  const needsCollapse = total > PREVIEW_ROWS + 2;
+
+  const rows = result.installments
+    .map((p, i) => renderRow(p, needsCollapse && i >= PREVIEW_ROWS))
     .join("");
 
+  const toggleBtns = needsCollapse
+    ? `<button class="tabela-expand" id="tabela-expand">
+        VER TODAS AS ${total} PARCELAS
+      </button>
+      <button class="tabela-collapse" id="tabela-collapse">
+        MOSTRAR MENOS
+      </button>`
+    : "";
+
   return `
-    <div class="tabela-wrapper">
+    <div class="tabela-wrapper" id="tabela-wrapper">
       <table>
         <thead>
           <tr>
@@ -58,6 +74,24 @@ export function renderTable(result: SimulationResult): string {
           ${rows}
         </tbody>
       </table>
+      ${toggleBtns}
     </div>
   `;
+}
+
+export function setupTableExpand(): void {
+  const wrapper = document.getElementById("tabela-wrapper");
+  if (!wrapper) return;
+
+  const expandBtn = document.getElementById("tabela-expand");
+  const collapseBtn = document.getElementById("tabela-collapse");
+
+  expandBtn?.addEventListener("click", () => {
+    wrapper.classList.add("tabela-expanded");
+  });
+
+  collapseBtn?.addEventListener("click", () => {
+    wrapper.classList.remove("tabela-expanded");
+    wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
