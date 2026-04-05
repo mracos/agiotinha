@@ -6,7 +6,8 @@ See [README.md](README.md) for project overview and setup.
 
 ## Stack
 
-- **Vite + vanilla TypeScript** - no framework, no runtime dependencies
+- **Svelte 5 + TypeScript** - compiled components, no virtual DOM
+- **Vite** - build tooling
 - **Vitest** - testing
 - Static site deployed to GitHub Pages
 
@@ -16,29 +17,34 @@ See [README.md](README.md) for project overview and setup.
 - URL parameters in Portuguese (user-facing): `valor`, `taxa`, `prazo`, `sistema`, `periodo`
 - Brutalist CSS: monospace fonts, heavy borders, black/white palette, no rounded corners
 - All calculator functions are pure - take `SimulationInput`, return `SimulationResult`
+- Svelte components use `$state`, `$derived`, `$effect` runes
+- `bind:value` for two-way bindings (sliders ↔ inputs)
 
 ## Structure
 
 ```
 src/
   index.html          # Entry point
-  main.ts             # App orchestration, state, event listeners
-  styles.css          # Brutalist CSS
+  main.ts             # Mounts Svelte app
+  App.svelte          # Root component - state, layout, tabs
+  styles.css          # Brutalist CSS (global, rem units)
+  svelte.d.ts         # Type declarations
+  components/         # Svelte UI components
+    Slider.svelte     # Range + editable input, bi-directional
+    Summary.svelte    # Result summary cards
+    AmortizationTable.svelte  # Collapsible installment table
+    Comparison.svelte # Side-by-side system comparison
+    Explanation.svelte # Expandable [?] didactic sections
+    Glossary.svelte   # Lending terms dictionary
   calculators/        # Pure math - no DOM
     types.ts          # Shared types
     price.ts          # Tabela Price (fixed payments)
     sac.ts            # SAC (fixed amortization)
     simples.ts        # Simple interest
     sam.ts            # SAM (Price + SAC average)
-  ui/                 # DOM rendering
-    sliders.ts        # Range inputs with editable values
-    table.ts          # Summary cards + amortization table
-    comparison.ts     # Side-by-side system comparison
-    glossary.ts       # Lending terms dictionary
-    didactic.ts       # Expandable [?] explanations
+    __tests__/        # Calculator tests
   utils/
     format.ts         # Currency/percent formatting (pt-BR)
-    url.ts            # Shareable URL state
     didactic.ts       # Explanation content
 ```
 
@@ -46,6 +52,7 @@ src/
 
 ```bash
 npm run dev       # Vite dev server
+npm run check     # Type-check (svelte-check)
 npm run build     # Type-check + production build
 npm run preview   # Preview production build
 npm test          # Run tests
@@ -54,6 +61,7 @@ npm test          # Run tests
 ## Testing
 
 - Calculator tests verify math against known values
+- Tests are pure TS (vitest) - no Svelte component tests needed
 - Test behavior, not implementation
 - AAA structure (arrange, act, assert)
 
