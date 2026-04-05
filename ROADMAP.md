@@ -11,13 +11,14 @@
 - [x] Expandable didactic explanations
 - [x] Shareable URLs
 - [x] Responsive mobile layout
-- [ ] Automated tests for calculators
-- [ ] GitHub Pages deploy
-- [ ] CI pipeline
+- [x] Automated tests for calculators
+- [x] GitHub Pages deploy
+- [x] CI pipeline
+- [x] Svelte 5 rewrite (reactive UI)
 
 ## v1.1 - Polish
 
-- [ ] CSS bar chart showing interest vs amortization over time (no chart lib)
+- [ ] Chart: interest vs amortization over time (consider LayerCake or Pancake for Svelte-native SVG charts)
 - [ ] Print-friendly stylesheet
 - [ ] Keyboard navigation between tabs
 - [ ] Accessibility audit (ARIA labels, focus management)
