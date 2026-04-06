@@ -1,41 +1,36 @@
 <script lang="ts">
-  import type { SimulationResult } from "../calculators/types";
+  import type { System, SimulationResult } from "../calculators/types";
   import { formatCurrency } from "../utils/format";
 
-  let { results }: { results: SimulationResult[] } = $props();
+  interface Props {
+    results: SimulationResult[];
+    selected: System;
+    onselect: (system: System) => void;
+  }
+
+  let { results, selected, onselect }: Props = $props();
 
   let lowestInterest = $derived(Math.min(...results.map((r) => r.totalInterest)));
-  let highestInterest = $derived(Math.max(...results.map((r) => r.totalInterest)));
-  let savings = $derived(highestInterest - lowestInterest);
 </script>
 
-<div class="comp-economia">
-  A diferença entre o sistema mais caro e o mais barato é de
-  <strong>{formatCurrency(savings)}</strong> em juros.
-</div>
 <div class="comp-grid">
   {#each results as r}
-    <div class="comp-card" class:comp-melhor={r.totalInterest === lowestInterest}>
-      {#if r.totalInterest === lowestInterest}
-        <span class="comp-badge">MENOR CUSTO</span>
-      {/if}
-      <h3>{r.name}</h3>
-      <div class="comp-row">
-        <span>Primeira parcela</span>
-        <span>{formatCurrency(r.firstPayment)}</span>
+    <button
+      type="button"
+      class="comp-card"
+      class:comp-selected={r.system === selected}
+      onclick={() => onselect(r.system)}
+    >
+      <div class="comp-title">
+        <h3>{r.name}</h3>
+        {#if r.totalInterest === lowestInterest}
+          <span class="comp-badge">MENOR CUSTO</span>
+        {/if}
       </div>
-      <div class="comp-row">
-        <span>Última parcela</span>
-        <span>{formatCurrency(r.lastPayment)}</span>
-      </div>
-      <div class="comp-row">
-        <span>Total pago</span>
-        <span>{formatCurrency(r.totalPaid)}</span>
-      </div>
-      <div class="comp-row comp-juros">
-        <span>Total de juros</span>
-        <span>{formatCurrency(r.totalInterest)}</span>
-      </div>
-    </div>
+      <div class="comp-row"><span>1ª parcela</span><span>{formatCurrency(r.firstPayment)}</span></div>
+      <div class="comp-row"><span>Última</span><span>{formatCurrency(r.lastPayment)}</span></div>
+      <div class="comp-row"><span>Total</span><span>{formatCurrency(r.totalPaid)}</span></div>
+      <div class="comp-row comp-row-juros"><span>Juros</span><span>{formatCurrency(r.totalInterest)}</span></div>
+    </button>
   {/each}
 </div>

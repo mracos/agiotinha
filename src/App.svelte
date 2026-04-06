@@ -6,21 +6,14 @@
   import { calculateSAM } from "./calculators/sam";
   import { formatCurrency, formatPercent } from "./utils/format";
   import Slider from "./components/Slider.svelte";
-  import Summary from "./components/Summary.svelte";
   import AmortizationTable from "./components/AmortizationTable.svelte";
+  import { TERMS } from "./utils/didactic";
   import Comparison from "./components/Comparison.svelte";
   import Term from "./components/Term.svelte";
   import PaymentCap from "./components/PaymentCap.svelte";
   import { maxPrincipal, minTerm, maxRate } from "./utils/inverse";
 
   type Period = "mensal" | "anual";
-
-  const SYSTEMS: { value: System; label: string }[] = [
-    { value: "price", label: "PRICE" },
-    { value: "sac", label: "SAC" },
-    { value: "simples", label: "SIMPLES" },
-    { value: "sam", label: "SAM" },
-  ];
 
   const CALCULATORS = { price: calculatePrice, sac: calculateSAC, simples: calculateSimple, sam: calculateSAM } as const;
 
@@ -196,19 +189,14 @@
   </div>
 
   <div class="pane-results">
-    <section class="resultado-section">
-      <div class="sistema-tabs">
-        {#each SYSTEMS as s}
-          <button class="sistema-tab" class:active={system === s.value} onclick={() => system = s.value}>{s.label}</button>
-        {/each}
-      </div>
-      <Summary {result} />
-      <AmortizationTable {result} />
+    <section class="comparativo-section">
+      <Comparison results={allResults} selected={system} onselect={(s) => system = s} />
     </section>
 
-    <section class="comparativo-section">
-      <h2 class="section-title">COMPARATIVO</h2>
-      <Comparison results={allResults} />
+    <section class="resultado-section">
+      <h2 class="section-title">{result.name}</h2>
+      <p class="sistema-desc">{TERMS[system]?.definition ?? ""}</p>
+      <AmortizationTable {result} />
     </section>
 
     <section class="dicas-section">

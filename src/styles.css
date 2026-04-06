@@ -417,89 +417,83 @@ tbody tr:hover {
 }
 
 /* === COMPARATIVO === */
-.comp-economia {
-  padding: 1.5rem;
-  border: 2px dashed var(--black);
-  margin-bottom: 1.75rem;
-  font-size: 1rem;
-  font-weight: 500;
+.comp-savings {
+  font-size: 0.75rem;
+  color: var(--gray-500);
+  padding: 0.75rem 0;
   text-align: center;
-  line-height: 1.7;
-  color: var(--gray-700);
 }
 
-.comp-economia strong {
-  font-size: 1.25rem;
-  font-weight: 900;
+.comp-savings strong {
   color: var(--black);
 }
 
 .comp-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0;
   border: var(--border);
 }
 
 .comp-card {
-  padding: 1.5rem;
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  padding: 0.375rem 0.5rem;
   border-right: var(--border-thin);
-  border-bottom: var(--border-thin);
-  position: relative;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 100ms;
 }
 
-.comp-card:nth-child(2n) {
+.comp-card:last-child {
   border-right: none;
 }
 
-.comp-card:nth-last-child(-n + 2) {
-  border-bottom: none;
+.comp-card:hover:not(.comp-selected) {
+  background: var(--gray-100);
+}
+
+.comp-selected {
+  box-shadow: inset 0 0 0 3px var(--black);
+}
+
+.comp-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.25rem;
 }
 
 .comp-card h3 {
-  font-size: 0.9375rem;
-  letter-spacing: 0.15rem;
-  text-transform: uppercase;
-  margin-bottom: 0.875rem;
-}
-
-.comp-melhor {
-  background: var(--black);
-  color: var(--white);
-}
-
-.comp-badge {
-  display: inline-block;
   font-size: 0.625rem;
-  letter-spacing: 0.15rem;
-  font-weight: 700;
-  padding: 0.1875rem 0.625rem;
-  border: 1px solid currentColor;
-  margin-bottom: 0.625rem;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
 }
 
 .comp-row {
   display: flex;
   justify-content: space-between;
-  padding: 0.5rem 0;
-  font-size: 0.875rem;
-  border-bottom: 1px solid var(--gray-300);
-}
-
-.comp-melhor .comp-row {
-  border-bottom-color: var(--gray-700);
-}
-
-.comp-row:last-child {
-  border-bottom: none;
+  font-size: 0.625rem;
+  line-height: 1.6;
 }
 
 .comp-row span:last-child {
+  font-weight: 700;
+}
+
+.comp-row-juros {
   font-weight: 900;
 }
 
-.comp-juros {
-  font-weight: 900;
+.comp-badge {
+  display: inline-block;
+  font-size: 0.4375rem;
+  letter-spacing: 0.05rem;
+  font-weight: 700;
+  padding: 0.0625rem 0.25rem;
+  border: 1px solid currentColor;
 }
 
 /* === SHARE === */
@@ -625,39 +619,11 @@ footer a:hover {
   margin-top: 1rem;
 }
 
-/* === System tabs (results panel) === */
-.sistema-tabs {
-  display: flex;
-  border: var(--border);
-  margin-bottom: 0;
-}
-
-.sistema-tab {
-  flex: 1;
-  padding: 0.875rem 0.5rem;
-  background: var(--white);
-  border: none;
-  border-right: var(--border);
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1rem;
-  cursor: pointer;
-  text-transform: uppercase;
-  transition: background-color 100ms, color 100ms;
-}
-
-.sistema-tab:last-child {
-  border-right: none;
-}
-
-.sistema-tab.active {
-  background: var(--black);
-  color: var(--white);
-}
-
-.sistema-tab:hover:not(.active) {
-  background: var(--gray-200);
+.sistema-desc {
+  font-size: 0.8125rem;
+  color: var(--gray-500);
+  padding: 1rem 0;
+  line-height: 1.6;
 }
 
 /* === Term tooltips === */
@@ -689,11 +655,14 @@ footer a:hover {
   z-index: 100;
   width: 16rem;
   max-width: 24rem;
-  padding: 1rem;
+  padding: 0.75rem;
   background: var(--white);
   border: var(--border);
   font-size: 0.8125rem;
   line-height: 1.5;
+  color: var(--black);
+  max-height: 40vh;
+  overflow-y: auto;
 }
 
 .term-tooltip p {
@@ -733,8 +702,9 @@ footer a:hover {
   .split-pane {
     flex-direction: row;
     gap: 0;
-    height: calc(100vh - 10rem);
-    overflow: hidden;
+    height: 85vh;
+    position: sticky;
+    top: 0;
   }
 
   .pane-inputs {
@@ -762,9 +732,15 @@ footer a:hover {
     border-right: none;
   }
 
-  body {
-    overflow: hidden;
+  .pane-results .comparativo-section {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--white);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
+
 }
 
 /* === RESPONSIVE — small === */
@@ -814,15 +790,19 @@ footer a:hover {
     grid-template-columns: 1fr;
   }
 
-  .comp-card {
-    border-right: none;
+  .comp-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .comp-card:nth-last-child(-n + 2) {
+  .comp-card {
     border-bottom: var(--border-thin);
   }
 
-  .comp-card:last-child {
+  .comp-card:nth-child(odd) {
+    border-right: var(--border-thin);
+  }
+
+  .comp-card:nth-last-child(-n + 2) {
     border-bottom: none;
   }
 
@@ -840,16 +820,4 @@ footer a:hover {
     border-top: none;
   }
 
-  .sistema-tabs {
-    flex-direction: column;
-  }
-
-  .sistema-tab {
-    border-right: none;
-    border-bottom: var(--border);
-  }
-
-  .sistema-tab:last-child {
-    border-bottom: none;
-  }
 }
