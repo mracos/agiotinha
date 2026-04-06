@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { SimulationResult } from "../calculators/types";
   import { formatCurrency } from "../utils/format";
+  import Term from "./Term.svelte";
 
   const PREVIEW_ROWS = 5;
 
@@ -20,10 +21,10 @@
     <thead>
       <tr>
         <th>#</th>
-        <th>PARCELA</th>
-        <th>JUROS</th>
-        <th>AMORTIZAÇÃO</th>
-        <th>SALDO DEVEDOR</th>
+        <th><Term key="parcela" label="PARCELA" /></th>
+        <th><Term key="juros_compostos" label="JUROS" /></th>
+        <th><Term key="amortizacao" label="AMORTIZAÇÃO" /></th>
+        <th><Term key="saldo_devedor" label="SALDO DEVEDOR" /></th>
       </tr>
     </thead>
     <tbody>
